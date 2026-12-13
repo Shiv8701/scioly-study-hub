@@ -77,7 +77,7 @@ function eventPage(id) {
 }
 function review() {
   return pageHead("Study modes","Concept Review","Work through an example and check the units and rounding before trying it yourself.")+
-  `<div class="toolbar">${eventSelect("review",true)}</div><div class="lesson-grid">${LESSONS.filter(l=>studyEvent.review==="all"||l.event===studyEvent.review).map(l=>`<section class="panel">${badge(l.event)}<h2>${l.title}</h2><div class="formula">${l.formula}</div><p>${l.units}</p><p class="quiet">${l.tip}</p><details><summary>Worked example</summary><p>${l.example}</p>${listSteps(l.steps)}</details>${cite(l.event,l.page)}</section>`).join("")}</div>`;
+  `<div class="toolbar">${eventSelect("review",true)}</div><div class="lesson-grid">${LESSONS.filter(l=>studyEvent.review==="all"||l.event===studyEvent.review).map(l=>`<section class="panel">${badge(l.event)}<h2>${l.title}</h2><div class="formula">${l.formula}</div><p>${l.units}</p><p class="quiet">${l.tip}</p><details><summary>Worked example</summary><p>${l.example}</p>${listSteps(l.steps)}</details>${l.page?cite(l.event,l.page):l.source?`<span class="source"><a class="text-link" href="${l.source[1]}" target="_blank" rel="noopener">${l.source[0]}</a></span>`:""}</section>`).join("")}</div>`;
 }
 function quizSetup() {
   const set=QUESTIONS.filter(q=>studyEvent.quiz==="mixed"||q[0]===studyEvent.quiz);
