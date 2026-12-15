@@ -3,7 +3,7 @@
 const main = document.querySelector("#main");
 const nav = document.querySelector("#navigation");
 const key = "scioly-study-2027-v1";
-const blankState = {done:{}, results:[], notes:{}, formulaIds:[], trials:[]};
+const blankState = {done:{}, results:[], notes:{}, formulaIds:[], trials:[], missed:{}};
 function readState() {
   try { return {...blankState, ...JSON.parse(localStorage.getItem(key) || "{}")}; }
   catch { return structuredClone(blankState); }
@@ -134,11 +134,45 @@ function schedule() {
   <section class="panel"><h2>Not yet published</h2><div class="details-list">${tbd.map(row).join("")}</div><p class="quiet">VASO had not posted 2026–27 Division B/C regional or state dates at the time these were checked. Check <a class="text-link" href="https://www.virginiaso.org/events-bc" target="_blank" rel="noopener">virginiaso.org</a> for updates.</p></section></div>
   <section class="section"><div class="section-head"><h2>Study plan${pacingTarget?` before ${esc(pacingTarget.name)}`:""}</h2></div>${remaining.length?`<div class="lesson-grid">${weeks.map((w,i)=>`<section class="panel"><h2>Week ${i+1}</h2><div class="details-list">${w.map(m=>`<div class="milestone"><div><strong>${esc(m.title)}</strong><span class="quiet">${EVENTS[m.event].name}</span></div></div>`).join("")}</div></section>`).join("")}</div>`:'<p class="quiet">Every milestone is marked complete. Switch to Practice Quiz or Gap Check to keep sharp.</p>'}</section>`;
 }
+function weakTopics(limit=5) {
+  return Object.entries(state.missed).map(([key,count])=>{const [event,topic]=key.split("|");return {event,topic,count};}).sort((a,b)=>b.count-a.count).slice(0,limit);
+}
 function gaps() {
-  return pageHead("Study modes","Gap Check","See where your materials and practice progress leave room for more work.")+
-  `<div class="lesson-grid"><section class="panel"><h2>Circuit Lab</h2><p>The starter pack lists lab stations. Its walkthroughs for meter settings and everyday troubleshooting are brief.</p><p class="quiet">${countDone("circuit")} of ${EVENTS.circuit.milestones.length} milestones complete.</p>${cite("circuit",21)}${btn("#drills/circuit","Practice lab drills","secondary small")}</section>
-  <section class="panel"><h2>Thermodynamics</h2><p>The handbook calls for a build log and a temperature-prediction table. ${state.trials.length?`${state.trials.length} device trial${state.trials.length===1?"":"s"} logged in this browser.`:"No device measurements were included in the source archive."}</p><p class="quiet">${countDone("thermo")} of ${EVENTS.thermo.milestones.length} milestones complete.</p>${cite("thermo",null)}${btn("#drills/thermo","Open device log","secondary small")}</section>
-  <section class="panel"><h2>Final competition rules</h2><p>Practice quiz topics now match the official 2027 Division B Rules Manual's written-test categories for both events. Starter pack walkthroughs below still cover hands-on setup.</p>${cite("circuit",1)}${cite("thermo",32)}</section></div>`;
+  const weak=weakTopics();
+  return pageHead("Study modes","Gap Check","See where your practice results, milestones, and hands-on builds leave room for more work — and exactly what to do about it.")+
+  `<section class="panel section"><h2>Your weakest topics</h2>${weak.length?`<p class="quiet">Ranked by missed practice questions in this browser. Clear these before test day.</p><div class="details-list">${weak.map(w=>`<div class="milestone"><div>${badge(w.event)} <strong>${esc(w.topic)}</strong><span class="quiet">${w.count} missed answer${w.count===1?"":"s"}</span></div><div class="button-row">${btn(`#review/${w.event}`,"Review concept","secondary small")}${btn(`#quiz`,"Retry quiz","secondary small")}</div></div>`).join("")}</div>`:`<p class="quiet">No missed questions logged yet in this browser. ${btn("#quiz","Take a practice quiz","secondary small")} and this list will fill in with your actual weak spots.</p>`}</section>
+  <div class="lesson-grid"><section class="panel"><h2>Circuit Lab — build the station, not just the theory</h2><p class="quiet">${countDone("circuit")} of ${EVENTS.circuit.milestones.length} milestones complete.</p>
+  <details open><summary>Breadboard a series–parallel circuit from a schematic</summary>${listSteps([
+    "Lay the schematic flat and label every node (junction) with a letter before touching the breadboard — this is what trips people up under time pressure, not the wiring itself.",
+    "Power rails run the long way on the breadboard edges; the five-hole rows in the middle are only connected within each short row, split at the center gap. Place resistors spanning that center gap only if they're meant to be in series across it.",
+    "Build series sections first: chain components row-to-row with short jumpers so current has exactly one path. Build parallel sections by landing multiple components in rows tied to the same two nodes.",
+    "Connect the source last, and only after you've traced current flow with your finger from + to − to confirm there's no direct short across the rails.",
+    "Before switching on, set your multimeter to the highest resistance range and check for unintended continuity between the two power rails with the source disconnected."
+  ])}${cite("circuit",21)}</details>
+  <details><summary>Multimeter technique that holds up at a timed station</summary>${listSteps([
+    "Voltage: meter in parallel with the component, red lead toward the higher-potential side if you want a positive reading. Never need to break the circuit for this — that's the tell you're measuring voltage, not current.",
+    "Current: meter in series — you must break the circuit and insert the meter in-line, red lead toward the current source. Measuring current in parallel by mistake blows the meter's fuse or trips its protection; if a station's ammeter reads 0 unexpectedly, check this first.",
+    "Resistance: power must be OFF and the component isolated from the rest of the circuit (lift at least one lead), or you'll read the resistance of every parallel path at once, not just the part you want.",
+    "Always start on the highest range for an unknown value and step down, to avoid pegging the needle or an overload reading on a digital meter.",
+    "Narrate your plan out loud before you touch the leads (\"parallel, red on the far node, expect about 4 to 5 volts\") — graders and self-checks both catch mistakes faster when you commit to a predicted value first."
+  ])}${cite("circuit",21)}</details>
+  ${btn("#drills/circuit","Practice lab drills","secondary small")}</section>
+  <section class="panel"><h2>Thermodynamics — build and calibrate the heat-collecting device</h2><p class="quiet">${countDone("thermo")} of ${EVENTS.thermo.milestones.length} milestones complete. ${state.trials.length?`${state.trials.length} device trial${state.trials.length===1?"":"s"} logged in this browser.`:"No device trials logged yet — log one below."}</p>
+  <details open><summary>Construction checklist</summary>${listSteps([
+    "Confirm the current rules manual's exact size, material, and cost limits for the device <strong>before</strong> cutting anything — these constraints change by season and are the single most common reason teams lose points at impound, independent of how well the device performs.",
+    "Pick a container that holds your required water volume with room to spare, and dedicate one side (or the whole exterior, depending on the rules) to absorbing the heat source efficiently: flat black, non-reflective surfaces and a short distance to the lamp both raise absorbed energy per minute.",
+    "Insulate every surface that is not meant to collect heat — the bottom and sides you're not aiming at the lamp lose you more predicted-temperature accuracy than almost any other design choice, since it changes your heating curve mid-test if the room temperature varies.",
+    "Fix the thermometer or temperature probe so it reads the bulk water temperature, not a hot spot near the heat source or a cool spot near an uninsulated wall — stir before every reading, with the same number of stirs each time, so your trials are comparable to each other.",
+    "Mount or clamp every component so nothing shifts between trials. A device that reads differently each run because the lamp distance or thermometer position drifts is far more costly than a device with a merely average heating rate."
+  ])}</details>
+  <details><summary>Calibration and prediction protocol</summary>${listSteps([
+    "Run at least three timed trials at the exact distance, angle, and starting water temperature you intend to use on competition day, and log each in the device trial tool below.",
+    "Hold everything but elapsed time constant across those trials so you get a clean heating-rate curve, not noise from changed conditions.",
+    "Plot (or at least tabulate) temperature versus time from your trials, and use that curve — not a single run — to predict the final temperature for the actual competition time limit. A prediction built from one lucky trial is the most common way teams lose accuracy points.",
+    "Re-run your calibration again on competition morning if room temperature or your starting water temperature differs meaningfully from your practice trials; thermodynamics problems are notoriously sensitive to starting conditions."
+  ])}${cite("thermo",null)}</details>
+  ${btn("#drills/thermo","Open device log","secondary small")}</section>
+  <section class="panel"><h2>Final competition rules</h2><p>Practice quiz topics match the official 2027 Division B Rules Manual's written-test categories for both events. The build and calibration steps above are strategy guidance, not the rules manual itself — confirm exact size, material, cost, and safety limits against your current season's official manual before you build or impound anything.</p>${cite("circuit",1)}${cite("thermo",32)}</section></div>`;
 }
 const renderers={home,library,schedule,circuit:()=>eventPage("circuit"),thermo:()=>eventPage("thermo"),review,quiz:quizPage,drills,reference,gaps};
 let lastRoute="";
@@ -244,7 +278,9 @@ main.addEventListener("submit",async event=>{
   }
   if(form.id==="answer-form"&&quiz&&quiz.answer===null&&data.has("answer")){
     quiz.answer=Number(data.get("answer"));
-    if(quiz.answer===quiz.questions[quiz.index][4])quiz.score++;
+    const activeQ=quiz.questions[quiz.index];
+    if(quiz.answer===activeQ[4])quiz.score++;
+    else {const key=`${activeQ[0]}|${activeQ[1]}`;state.missed[key]=(state.missed[key]||0)+1;writeState();}
     render();main.querySelector('[data-action="next-question"]')?.focus();
   }
   if(form.id==="note-form"){state.notes[form.dataset.event]=String(data.get("notes"));writeState();status("Notes saved on this browser.");}
