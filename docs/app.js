@@ -70,17 +70,47 @@ function practiceCheck(p) {
   if (!p) return "";
   return `<div class="panel" style="margin-top:10px"><p class="quiet">Try it</p><p>${p.prompt}</p><ul class="choices plain">${p.options.map(o=>`<li>${o}</li>`).join("")}</ul><details><summary>Show answer</summary><p><strong>${p.options[p.correct]}</strong> — ${p.explanation}</p></details></div>`;
 }
-function eventPage(id) {
-  const event=EVENTS[id];
-  return pageHead("2027 Season",event.name,event.intro)+
-  `<div class="toolbar no-print">${btn(`#review/${id}`,"Review formulas")}${btn(`#quiz/${id}`,"Practice quiz","secondary")}${btn(`#drills/${id}`,"Open lab drills","secondary")}</div>
-  <div class="columns"><section class="panel"><h2>Study milestones</h2><p id="event-progress" class="quiet">${countDone(id)} of ${event.milestones.length} complete</p>
-  ${event.milestones.map(([title,desc],i)=>`<label class="milestone"><input type="checkbox" data-milestone="${id}-${i}" ${state.done[`${id}-${i}`]?"checked":""}><span><strong>${title}</strong><span class="quiet">${desc}</span></span></label>`).join("")}
-  ${cite(id,null)}</section><div><section class="panel"><h2>Resources</h2>${resourceRows(SOURCES.filter(s=>s.event===id))}</section>
-  <section class="panel"><h2>My notes</h2><form id="note-form" data-event="${id}"><label class="field">Notes<textarea name="notes" placeholder="Formulas, corrections, or questions to revisit">${esc(state.notes[id]||"")}</textarea></label><div class="button-row"><button class="btn small" type="submit">Save notes</button></div></form><p class="status" data-status role="status"></p></section></div></div>
-  <section class="section"><div class="section-head"><h2>Lessons with practice problems</h2><p class="quiet">Read the concept, work the example, then try the practice problem below it in scio.ly's style — answer first, then reveal.</p></div>
-  <div class="lesson-grid">${LESSONS.filter(l=>l.event===id).map(l=>`<section class="panel"><h2>${l.title}</h2><div class="formula">${l.formula}</div><p>${l.units}</p><p class="quiet">${l.tip}</p><details><summary>Worked example</summary><p>${l.example}</p>${listSteps(l.steps)}</details>${practiceCheck(l.practice)}${l.page?cite(l.event,l.page):l.source?`<span class="source"><a class="text-link" href="${l.source[1]}" target="_blank" rel="noopener">${l.source[0]}</a></span>`:""}</section>`).join("")}</div></section>`;
+function renderBlock(b) {
+  if (b.t==="p") return `<p>${b.text}</p>`;
+  if (b.t==="table") return `<table class="guide-table"><thead><tr>${b.headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  if (b.t==="callout") {
+    const body = b.items ? `<ul>${b.items.map(i=>`<li>${i}</li>`).join("")}</ul>`
+      : b.steps ? `<ol>${b.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`
+      : `<p>${b.text}</p>`;
+    return `<div class="callout ${b.kind}"><span class="callout-label">${b.label}</span>${b.title?`<h3>${b.title}</h3>`:""}${body}</div>`;
+  }
+  if (b.t==="reference") {
+    return `<details class="reference"><summary>${b.title} <span class="quiet">(${b.rows.length} rows)</span></summary><input class="ref-filter" type="search" placeholder="Filter rows…" data-ref-filter><table class="guide-table"><thead><tr>${b.headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+  }
+  return "";
 }
+function guidePage(id) {
+  const event=EVENTS[id];
+  const g=GUIDES[id];
+  const guideSections = g ? g.sections.map(s=>`<section id="${s.id}"><h2>${s.title}</h2>${s.blocks.map(renderBlock).join("")}</section>`).join("") : "";
+  const tocGuide = g ? g.sections.map(s=>`<li><a href="#" data-scroll="${s.id}">${s.title}</a></li>`).join("") : "";
+  return pageHead("2027 Season",event.name,event.intro)+
+  `<div class="guide"><nav class="guide-toc"><span class="guide-toc-label">On this page</span><ul>
+  ${tocGuide}
+  <li><a href="#" data-scroll="study-milestones">Study milestones</a></li>
+  <li><a href="#" data-scroll="lessons-practice">Lessons with practice problems</a></li>
+  <li><a href="#" data-scroll="resources-notes">Resources &amp; notes</a></li>
+  </ul></nav>
+  <div class="guide-content">
+  ${g?`<p class="guide-intro">${g.intro}</p>`:""}
+  ${guideSections}
+  <section id="study-milestones"><h2>Study milestones</h2>
+  <div class="toolbar no-print">${btn(`#review/${id}`,"Review formulas")}${btn(`#quiz/${id}`,"Practice quiz","secondary")}${btn(`#drills/${id}`,"Open lab drills","secondary")}</div>
+  <p id="event-progress" class="quiet">${countDone(id)} of ${event.milestones.length} complete</p>
+  ${event.milestones.map(([title,desc],i)=>`<label class="milestone"><input type="checkbox" data-milestone="${id}-${i}" ${state.done[`${id}-${i}`]?"checked":""}><span><strong>${title}</strong><span class="quiet">${desc}</span></span></label>`).join("")}
+  ${cite(id,null)}</section>
+  <section id="lessons-practice"><div class="section-head"><h2>Lessons with practice problems</h2><p class="quiet">Read the concept, work the example, then try the practice problem below it in scio.ly's style — answer first, then reveal.</p></div>
+  <div class="lesson-grid">${LESSONS.filter(l=>l.event===id).map(l=>`<section class="panel"><h2>${l.title}</h2><div class="formula">${l.formula}</div><p>${l.units}</p><p class="quiet">${l.tip}</p><details><summary>Worked example</summary><p>${l.example}</p>${listSteps(l.steps)}</details>${practiceCheck(l.practice)}${l.page?cite(l.event,l.page):l.source?`<span class="source"><a class="text-link" href="${l.source[1]}" target="_blank" rel="noopener">${l.source[0]}</a></span>`:""}</section>`).join("")}</div></section>
+  <section id="resources-notes"><div class="columns"><section class="panel"><h2>Resources</h2>${resourceRows(SOURCES.filter(s=>s.event===id))}</section>
+  <section class="panel"><h2>My notes</h2><form id="note-form" data-event="${id}"><label class="field">Notes<textarea name="notes" placeholder="Formulas, corrections, or questions to revisit">${esc(state.notes[id]||"")}</textarea></label><div class="button-row"><button class="btn small" type="submit">Save notes</button></div></form><p class="status" data-status role="status"></p></section></div></section>
+  </div></div>`;
+}
+function eventPage(id) { return guidePage(id); }
 function review() {
   return pageHead("Study modes","Concept Review","Work through an example and check the units and rounding before trying it yourself.")+
   `<div class="toolbar">${eventSelect("review",true)}</div><div class="lesson-grid">${LESSONS.filter(l=>studyEvent.review==="all"||l.event===studyEvent.review).map(l=>`<section class="panel">${badge(l.event)}<h2>${l.title}</h2><div class="formula">${l.formula}</div><p>${l.units}</p><p class="quiet">${l.tip}</p><details><summary>Worked example</summary><p>${l.example}</p>${listSteps(l.steps)}</details>${l.page?cite(l.event,l.page):l.source?`<span class="source"><a class="text-link" href="${l.source[1]}" target="_blank" rel="noopener">${l.source[0]}</a></span>`:""}</section>`).join("")}</div>`;
@@ -259,9 +289,17 @@ function shuffled(items) {
   return result;
 }
 main.addEventListener("input",event=>{
-  if(event.target.id!=="library-query")return;
-  libraryQuery=event.target.value;
-  document.querySelector("#resource-items").innerHTML=filteredLibrary();
+  const t=event.target;
+  if(t.id==="library-query"){
+    libraryQuery=t.value;
+    document.querySelector("#resource-items").innerHTML=filteredLibrary();
+    return;
+  }
+  if(t.matches("[data-ref-filter]")){
+    const q=t.value.trim().toLowerCase();
+    const rows=t.closest("details.reference").querySelectorAll("tbody tr");
+    rows.forEach(r=>{r.classList.toggle("ref-row-hidden",q&&!r.textContent.toLowerCase().includes(q));});
+  }
 });
 main.addEventListener("change",event=>{
   const t=event.target;
@@ -305,6 +343,12 @@ main.addEventListener("submit",async event=>{
   }
 });
 main.addEventListener("click",async event=>{
+  const scrollLink=event.target.closest("[data-scroll]");
+  if(scrollLink){
+    event.preventDefault();
+    document.getElementById(scrollLink.dataset.scroll)?.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
   const button=event.target.closest("button[data-action]");
   if(!button)return;
   switch(button.dataset.action){

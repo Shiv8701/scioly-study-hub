@@ -187,3 +187,197 @@ const DRILLS = {
     ["Heat-collecting device prediction","Plan a controlled set of lamp trials and explain how you will use the data to predict a final water temperature.","Record starting water temperature, elapsed time, device setup, and final water temperature. Keep the setup consistent across comparison trials and use the measured temperature rise to build your prediction table.",null]
   ]
 };
+const GUIDES = {
+  circuit: {
+    intro:"Circuit Lab pairs a written test on electricity and electronics with a hands-on bench task: wiring a breadboard, reading a multimeter, or building and troubleshooting a small circuit. This guide follows the same shape as our Circuit Lab Season Handbook — read it start to finish once, then come back to individual sections as you drill weak spots in Gap Check.",
+    sections:[
+      {id:"event-format",title:"Event format",blocks:[
+        {t:"table",headers:["Item","Detail"],rows:[
+          ["Team size","Up to 2 students"],
+          ["Time","About 50 minutes for the written test and hands-on tasks together"],
+          ["Notes","Any paper notes — binders, books, folders, tabs — of any size and source"],
+          ["Calculators","Up to two Class III calculators"],
+          ["Hands-on","At least one bench task: breadboard wiring, multimeter reading, or building or troubleshooting a logic circuit"],
+          ["Scoring","Written test 50–75% of the score; hands-on tasks the remaining 25–50%"]
+        ]},
+        {t:"callout",kind:"facts",label:"KEY FACTS",title:"Before you walk in",items:[
+          "The written test is weighted higher than the hands-on stations, so don't let bench-task anxiety crowd out formula review.",
+          "A basic personal multimeter may be allowed at the supervisor's discretion — confirm with your event supervisor well before competition day, not in line at check-in.",
+          "Scoring rewards correct measurements, calculations, and data analysis on the hands-on part, not just a circuit that happens to work."
+        ]}
+      ]},
+      {id:"rules-cover",title:"What the rules cover",blocks:[
+        {t:"table",headers:["Area","Typical topics"],rows:[
+          ["History","Named scientists and their one-line contributions"],
+          ["Charge & static electricity","Coulomb's law, conductors vs. insulators, charging methods"],
+          ["Current, voltage, power","Ohm's law, power and energy formulas, electrical units"],
+          ["DC circuits","Series and parallel resistor networks, equivalent resistance"],
+          ["Control devices","Switches, fuses, breakers, relays, GFCIs"],
+          ["Diodes & LEDs","Forward/reverse bias, polarity, current-limiting resistors"],
+          ["Digital logic","Gate symbols, truth tables, combinational circuits"],
+          ["Kirchhoff's laws","Junction and loop rules for multi-branch circuits"]
+        ]},
+        {t:"callout",kind:"scope",label:"RULES SCOPE",title:"Regional vs. state/national",text:"Division B regional tests stay close to DC fundamentals and basic digital logic; Kirchhoff's laws and more advanced combinational logic design show up more at the state and national level. Always check your current season's official rules manual for the exact breakdown — this guide mirrors our own milestones, not a specific year's manual."}
+      ]},
+      {id:"history",title:"History of electricity",blocks:[
+        {t:"p",text:"Every Circuit Lab test includes at least one history question, and it's close to a free point if you know one law or invention and one memorable fact for each named scientist."},
+        {t:"callout",kind:"facts",label:"KEY FACTS",title:"Scientists to know cold",items:[
+          "Ampère — current and electromagnetism; the ampere is named for him.",
+          "Coulomb — the inverse-square law of force between charges.",
+          "Kirchhoff — the junction and loop rules for circuit analysis.",
+          "Volta — built the voltaic pile, the first chemical battery.",
+          "Ohm — the V = IR relationship between voltage, current, and resistance.",
+          "Hertz — electromagnetic waves and frequency; the hertz is named for him.",
+          "Boole — the algebra of logic that underlies digital logic gates."
+        ]},
+        {t:"callout",kind:"tip",label:"TIP",title:"How these are actually tested",text:"Tests usually ask you to match a name to a one-line contribution, not recite a biography — so a single clean sentence per scientist beats a paragraph of extra detail you won't be asked for."}
+      ]},
+      {id:"charge-static",title:"Charge and static electricity",blocks:[
+        {t:"p",text:"Charge comes in two signs: like charges repel, unlike charges attract, and the force between two point charges follows Coulomb's law, falling off with the square of the distance between them. Materials are classified by how freely their electrons move: conductors (most metals) let charge flow easily, insulators (rubber, glass, dry wood) hold their electrons in place, and semiconductors sit in between."},
+        {t:"p",text:"An object becomes charged almost always by gaining or losing electrons, not protons — protons are locked inside the nucleus. Objects can be charged by friction (rubbing two materials together), by contact (touching a charged object), or by induction (a nearby charge rearranges electrons in a neutral object without touching it)."},
+        {t:"callout",kind:"tip",label:"TIP",title:"Friction vs. induction",text:"Friction and contact both transfer charge directly onto an object. Induction never transfers charge by itself — it only separates charges that were already there — which is why a charged balloon can attract a neutral wall without ever touching it or giving it away any charge."}
+      ]},
+      {id:"current-voltage-power",title:"Current, voltage, resistance, power and energy",blocks:[
+        {t:"p",text:"Current is the rate charge flows past a point (I = Q/t); voltage is the energy given to each unit of charge that moves; resistance opposes that flow. Ohm's law, V = IR, ties the three together for an ohmic device such as a resistor or metal wire at constant temperature. Power is the rate energy is transferred, P = IV, and it has two other forms you get by substituting Ohm's law: P = I²R and P = V²/R."},
+        {t:"callout",kind:"example",label:"WORKED EXAMPLE",title:"Picking the right power formula",steps:[
+          "A heater draws 4.0 A from a 12.0 V supply. Find the power it dissipates, then find its resistance.",
+          "Use the form that matches what you're given: both current and voltage are known, so P = IV = (4.0 A)(12.0 V) = 48 W.",
+          "Now find resistance from Ohm's law: R = V/I = 12.0 V ÷ 4.0 A = 3.0 Ω.",
+          "Check it: P = I²R = (4.0 A)²(3.0 Ω) = 48 W — matches, so the answer is consistent."
+        ]}
+      ]},
+      {id:"dc-circuits",title:"DC circuits: series and parallel",blocks:[
+        {t:"p",text:"In series, every component shares the same current, and the voltages across each one add up to the source voltage. In parallel, every branch shares the same voltage, and the branch currents add up to the total current drawn from the source. Most hands-on stations and written problems reduce to combining series and parallel groups one step at a time, starting from the innermost group and working outward."},
+        {t:"reference",title:"Series vs. parallel at a glance",headers:["Quantity","Series","Parallel"],rows:[
+          ["Current","Same through every component","Divides between branches"],
+          ["Voltage","Divides across components","Same across every branch"],
+          ["Equivalent resistance","Adds directly: Rₑq = R₁ + R₂ + …","Adds as reciprocals: 1/Rₑq = 1/R₁ + 1/R₂ + …, always less than the smallest branch"],
+          ["Effect of adding a resistor","Raises total resistance, lowers current","Lowers total resistance, raises current drawn from the source"],
+          ["If one component fails open","Breaks the whole loop — everything stops","Only that branch stops — the rest keep working"]
+        ]}
+      ]},
+      {id:"ac-dc",title:"AC and DC power",blocks:[
+        {t:"p",text:"Direct current flows in one direction only; an ideal DC source holds a constant voltage. Alternating current periodically reverses direction, tracing a sine wave — a US wall outlet alternates at 60 Hz. Transformers, which step voltage up or down for power transmission, only work with AC, because they rely on a changing magnetic field."},
+        {t:"table",headers:["","DC","AC"],rows:[
+          ["Typical sources","Batteries, solar cells","Wall outlets, power lines, generators"],
+          ["Direction","One direction only","Reverses periodically"],
+          ["Works with transformers?","No","Yes"],
+          ["Used for","Electronics, charging, logic circuits","Long-distance power transmission, household power"]
+        ]}
+      ]},
+      {id:"digital-logic",title:"Digital logic",blocks:[
+        {t:"p",text:"Digital logic uses binary inputs and outputs — 0 or 1 — combined by logic gates. Build truth tables by checking every input combination systematically, not just the one that seems obvious."},
+        {t:"reference",title:"Basic gate truth tables",headers:["A","B","AND","OR","XOR"],rows:[
+          ["0","0","0","0","0"],
+          ["0","1","0","1","1"],
+          ["1","0","0","1","1"],
+          ["1","1","1","1","0"]
+        ]},
+        {t:"callout",kind:"tip",label:"TIP",title:"NOT is the odd one out",text:"NOT takes a single input and inverts it (0 becomes 1, 1 becomes 0) — it's not part of the two-input table above, but it's what you'll combine with AND/OR/XOR to build more complex combinational circuits, like the classic \"output 1 only when A = 0 and B = 1\" design."}
+      ]},
+      {id:"diodes-control",title:"Diodes, LEDs, and control devices",blocks:[
+        {t:"p",text:"A diode conducts only when forward-biased — its anode at higher potential than its cathode. An LED is a diode that emits light when forward-biased; wired backwards, it stays dark rather than drawing damaging current, which is why a series resistor (to limit current) matters more than getting polarity wrong once."},
+        {t:"p",text:"Control devices manage current rather than carry the main load: a switch simply opens or closes a path; a fuse melts open once and must be replaced; a breaker trips open and can be reset; a relay is a switch controlled by a separate circuit; and a GFCI trips on a tiny imbalance between hot and neutral current, protecting people rather than just equipment."}
+      ]},
+      {id:"batteries-safety",title:"Batteries, capacity, and electrical safety",blocks:[
+        {t:"p",text:"A real battery behaves like an ideal voltage source (its EMF) in series with a small internal resistance, so its terminal voltage drops below its labeled EMF as it supplies more current. Battery capacity is measured in ampere-hours (Ah) or milliampere-hours (mAh); cells in series add their voltages while keeping one cell's capacity, and cells in parallel keep one cell's voltage while adding capacities."},
+        {t:"callout",kind:"scope",label:"RULES SCOPE",title:"Shock hazards show up on the written test too",text:"It's current through the body — not voltage alone — that determines harm, which is why a 12 V car battery can deliver huge current into a short circuit but can't push a dangerous current through dry skin, while a static spark of several thousand volts carries too little charge to hurt you. See the Resistor color code, Battery capacity, and Electrical safety lessons on this page for worked practice problems on each of these."}
+      ]}
+    ]
+  },
+  thermo: {
+    intro:"Thermodynamics checks the same physics twice: a written test on heat, energy, and gas processes, and a heat-collecting device you design, build, and impound before the tournament. This guide follows the same shape as our Thermodynamics Season Handbook — read it start to finish once, then use Gap Check for hands-on build and calibration steps.",
+    sections:[
+      {id:"event-format",title:"Event format",blocks:[
+        {t:"table",headers:["Item","Detail"],rows:[
+          ["Team size","Up to 2 students"],
+          ["Time","About 50 minutes"],
+          ["Parts","Part I: written test. Part II: testing a heat-collecting device built and impounded before the tournament"],
+          ["Impound","Yes, for the device and spare parts only"],
+          ["Calculators","Up to two Class III calculators"],
+          ["Notes","Unlimited paper notes in any form"],
+          ["Provided by the supervisor","Heat lamp setup, water bath, the cup of water, and the thermometer — do not bring your own"],
+          ["Scoring","Exam score, temperature score, and prediction score combine for the final total"]
+        ]},
+        {t:"callout",kind:"facts",label:"KEY FACTS",title:"Before you walk in",items:[
+          "Your device must be impounded at room temperature — a device that's been pre-heated or pre-cooled is a rules violation, not a clever trick.",
+          "You bring only your device, spare parts, setup tools, and any prepared graphs or tables — not your own lamp, cup, or thermometer.",
+          "Your prediction has to come from data you collected ahead of time, since you won't get a practice run with the actual competition setup."
+        ]}
+      ]},
+      {id:"rules-cover",title:"What the rules cover",blocks:[
+        {t:"table",headers:["Area","Typical topics"],rows:[
+          ["Systems & temperature","Open/closed/isolated systems, temperature scales, the zeroth law"],
+          ["Phases & gas laws","Latent and sensible heat, phase diagrams, the ideal gas law"],
+          ["Heat transfer","Conduction, convection, radiation, thermal conductivity"],
+          ["Processes & cycles","PV diagrams, the first law, heat-engine efficiency"],
+          ["History","Named scientists and their one-line contributions"],
+          ["Radiation & third law","Stefan–Boltzmann law, Wien's law, the third law (state/national)"],
+          ["Entropy & enthalpy","Division C only, mostly at state and national tournaments"]
+        ]},
+        {t:"callout",kind:"scope",label:"RULES SCOPE",title:"Regional vs. state/national",text:"Regional Division B tests lean on conduction, convection, and the first law; radiation formulas (Stefan–Boltzmann, Wien's law) and the third law are more likely at state and national. Entropy and enthalpy calculations are Division C content. Always check your current season's official rules manual for the exact breakdown."}
+      ]},
+      {id:"systems-temperature",title:"Systems, properties and temperature",blocks:[
+        {t:"p",text:"A system is whatever you choose to study; everything else is its surroundings, and the boundary separates them. Systems are classified by what can cross that boundary: an isolated system exchanges neither matter nor energy, a closed system can exchange energy but not matter, and an open system can exchange both."},
+        {t:"p",text:"Temperature measures the average kinetic energy of a substance's particles; heat is energy in transit because of a temperature difference. An object doesn't \"contain\" heat — it contains internal energy, and heat is what crosses its boundary. The zeroth law is what makes a thermometer meaningful: if two objects are each in thermal equilibrium with a third (the thermometer), they're in equilibrium with each other."},
+        {t:"callout",kind:"example",label:"WORKED EXAMPLE",title:"Converting between scales",steps:[
+          "Convert 98.6 °F (approximate human body temperature) to kelvin.",
+          "First convert to Celsius: °C = (°F − 32)/1.8 = (98.6 − 32)/1.8 = 37.0 °C.",
+          "Then add 273.15: K = 37.0 + 273.15 = 310.15 K.",
+          "Report 310. K to three significant figures."
+        ]},
+        {t:"reference",title:"Temperature scale landmarks",headers:["Landmark","K","°C","°F"],rows:[
+          ["Absolute zero","0","−273.15","−459.67"],
+          ["Ice point of water","273.15","0.00","32.0"],
+          ["Body temperature","310.15","37.0","98.6"],
+          ["Boiling point of water","373.15","100.00","212.0"]
+        ]}
+      ]},
+      {id:"phases-gas-laws",title:"Phases, latent heat and the ideal gas law",blocks:[
+        {t:"p",text:"Sensible heat changes an object's temperature without changing its phase (Q = mcΔT); latent heat changes its phase at a fixed temperature, with no temperature change while the transition is underway (Q = mL). A heating curve plots temperature against heat added: sloped segments are sensible heating, and flat plateaus are phase changes, where the added energy breaks intermolecular attractions instead of speeding up particles."},
+        {t:"p",text:"The ideal gas law, PV = nRT, combines Boyle's, Charles's, and Gay-Lussac's laws: each one holds a different variable fixed while the other two change. Always convert to kelvin and to SI volume units (m³) before substituting into PV = nRT."},
+        {t:"callout",kind:"tip",label:"TIP",title:"Reading a heating curve",text:"A steeper sloped segment means a smaller heat capacity for that phase — less energy is needed per degree of temperature change. The plateau for boiling is almost always longer than the plateau for melting, because vaporizing requires far more energy than melting for most substances, including water."}
+      ]},
+      {id:"heat-transfer",title:"Heat transfer: conduction, convection and radiation",blocks:[
+        {t:"p",text:"Conduction moves energy through direct particle-to-particle contact; the material itself doesn't move. Convection moves energy through the bulk motion of a fluid — it needs a liquid or gas, and can't happen through a solid or a vacuum. Radiation moves energy as electromagnetic waves and needs no medium at all, which is how a heat lamp warms water from a distance and how the Sun warms Earth across a vacuum."},
+        {t:"reference",title:"Typical thermal conductivities",headers:["Material","k, W/(m·K)"],rows:[
+          ["Copper","≈ 400"],
+          ["Aluminum","≈ 240"],
+          ["Glass","≈ 1"],
+          ["Water","≈ 0.6"],
+          ["Wood","≈ 0.1–0.2"],
+          ["Polystyrene foam","≈ 0.03"],
+          ["Still air","≈ 0.026"]
+        ]},
+        {t:"callout",kind:"tip",label:"TIP",title:"Why foam insulates so well",text:"Foam, fiberglass, and trapped air all insulate well for the same reason: still air has one of the lowest thermal conductivities of any common material, so a layer that traps small pockets of it — rather than a solid layer of any particular material — is usually your best insulation choice for a heat-collecting device."}
+      ]},
+      {id:"processes-cycles",title:"Processes, cycles and the laws of thermodynamics",blocks:[
+        {t:"p",text:"The first law is energy conservation with heat included: ΔU = Q − W, where W is work done by the system. On a pressure–volume diagram, the work done by a gas is the area under its process curve — positive when volume grows, zero along a constant-volume leg. A thermodynamic cycle returns a system to its starting state, so ΔU = 0 over the full loop and net work equals net heat."},
+        {t:"p",text:"A heat engine takes heat from a hot reservoir, does work, and rejects the rest to a cold reservoir. The Carnot efficiency, η = 1 − T_C/T_H (temperatures in kelvin), is the reversible upper limit no real engine can beat — real engines fall well short because of friction and heat leaks."},
+        {t:"callout",kind:"scope",label:"RULES SCOPE",title:"Division C goes further",text:"Division C adds entropy and enthalpy as quantities, mostly tested at state and national tournaments — predicting the sign of an entropy change, using standard molar entropies, and relating ΔH and ΔS at a phase transition. Division B is not expected to calculate these directly."}
+      ]},
+      {id:"history",title:"History of thermodynamics",blocks:[
+        {t:"p",text:"History questions ask you to match a scientist to a discovery, not recite a biography — learn one or two contributions and a key year for each name."},
+        {t:"callout",kind:"facts",label:"KEY FACTS",title:"Scientists to know cold",items:[
+          "Joseph Black — introduced latent heat and specific heat.",
+          "Sadi Carnot — described the ideal, reversible heat engine and its efficiency limit.",
+          "James Joule — established the mechanical equivalent of heat.",
+          "Lord Kelvin — proposed the absolute temperature scale.",
+          "Rudolf Clausius — formalized entropy and a statement of the second law.",
+          "Maxwell and Boltzmann — developed the kinetic theory of gases and the distribution of molecular speeds.",
+          "Max Planck — explained blackbody radiation, the start of quantum theory (state/national)."
+        ]}
+      ]},
+      {id:"heat-collecting-device",title:"The heat-collecting device",blocks:[
+        {t:"p",text:"Your device's job is to sit between the lamp and the cup and get as much of the lamp's radiated energy into that water as possible, then hold onto it. A matte black absorbing surface takes in radiation far more efficiently than a shiny one, and insulating every surface that isn't your absorbing face keeps heat from leaking back out before it reaches the water."},
+        {t:"callout",kind:"scope",label:"RULES SCOPE",title:"What you build vs. what's provided",text:"Under the rules, the heat lamp setup, the water bath, the cup of water, and the thermometer are all supplied at the tournament. You design, build, and impound only the device itself — not a full lamp-and-cup setup of your own. See the Construction checklist and Calibration protocol on the Gap Check page for a full step-by-step build guide."},
+        {t:"callout",kind:"example",label:"WORKED EXAMPLE",title:"Using calibration trials to predict",steps:[
+          "Run at least three timed trials with your actual device, keeping the setup and starting water temperature as close to competition conditions as you can.",
+          "Tabulate temperature versus elapsed time from each trial.",
+          "Use the trend across all three trials — not a single lucky run — to predict the final temperature for the competition's time limit.",
+          "Build in a small safety margin, since the competition's lamp, cup, and thermometer will differ slightly from whatever you practiced with at home."
+        ]}
+      ]}
+    ]
+  }
+};
